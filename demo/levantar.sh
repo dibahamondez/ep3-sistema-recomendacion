@@ -4,6 +4,9 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
+# En Codespaces, Docker (docker-in-docker) puede tardar unos segundos en estar disponible al iniciar.
+for _ in $(seq 1 60); do docker info >/dev/null 2>&1 && break; sleep 2; done
+
 if [ ! -f build/model/model.npz ]; then
   echo "==> Preparando datos de la demo (modelo, catálogo y analítica)"
   mkdir -p build
