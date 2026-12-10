@@ -5,7 +5,20 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 # En Codespaces, Docker (docker-in-docker) puede tardar unos segundos en estar disponible al iniciar.
-for _ in $(seq 1 60); do docker info >/dev/null 2>&1 && break; sleep 2; done
+if ! command -v docker >/dev/null 2>&1; then
+  echo "ERROR: este entorno no tiene Docker. Abre el repo con 'Code -> Codespaces -> Create codespace on main'."
+  exit 1
+fi
+echo "==> Esperando a que Docker esté disponible"
+for i in $(seq 1 60); do
+  if docker info >/dev/null 2>&1; then echo "    Docker listo"; break; fi
+  if [ "$i" -eq 60 ]; then
+    echo "ERROR: Docker no responde. Prueba: sudo service docker start   (o reinicia el Codespace) y vuelve a correr este script."
+    exit 1
+  fi
+  printf "    ... (%ss)\n" "$((i * 2))"
+  sleep 2
+done
 
 if [ ! -f build/model/model.npz ]; then
   echo "==> Preparando datos de la demo (modelo, catálogo y analítica)"
