@@ -1,0 +1,19 @@
+# Demo sin AWS: el mismo modelo del endpoint de SageMaker, cargado dentro de rank-service.
+# Uso: bash demo/levantar.sh   (o el botón "Open in GitHub Codespaces" del README)
+services:
+  rank-service:
+    environment:
+      MODEL_BACKEND: local
+      MODEL_DIR: /model
+      MODEL_CODE_DIR: /ml
+    volumes:
+      - ./build/model:/model:ro
+      - ./ml:/ml:ro
+
+  reco-service:
+    environment:
+      RANK_TIMEOUT_MS: "1500"
+
+  dashboard:
+    volumes:
+      - ./reports:/app/reports:ro

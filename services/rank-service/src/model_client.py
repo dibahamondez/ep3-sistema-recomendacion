@@ -1,4 +1,4 @@
-"""Clientes del modelo: endpoint real-time de SageMaker o un stub para desarrollo local."""
+"""Clientes del modelo: endpoint real-time de SageMaker, el mismo modelo cargado en memoria (local) o un stub."""
 from __future__ import annotations
 
 import json
@@ -56,3 +56,29 @@ class StubModelClient:
             "cold_start": False,
             "model": {"model": "stub"},
         }
+
+
+class LocalModelClient:
+    """Carga el mismo artefacto del endpoint (model.npz + metadata.json) y usa el mismo código de inferencia.
+
+    Permite correr la demo completa sin AWS (Codespaces o Docker local): la respuesta tiene el mismo
+    formato y las mismas estrategias (als, item_similarity, popular_category, popular) que SageMaker.
+    """
+
+    def __init__(self, model_dir: str, code_dir: str):
+        import sys
+        from pathlib import Path
+
+        for path in (code_dir, str(Path(code_dir) / "inference")):
+            if path not in sys.path:
+                sys.path.insert(0, path)
+        import inference  # ml/inference/inference.py (handlers del endpoint)
+
+        self._inference = inference
+        self._model = inference.model_fn(model_dir)
+
+    def predict(self, request: dict) -> dict:
+        try:
+            return self._inference.predict_fn(request, self._model)
+        except self._inference.BadRequest as exc:
+            raise ModelUnavailable(f"BadRequest: {exc}") from exc

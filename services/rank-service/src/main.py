@@ -7,7 +7,9 @@ POST /v1/rank
     "rules": {"removed_unavailable": 7, ...}, "candidates": 30, "model_ms": 24.1}
 
 Variables de entorno:
-    MODEL_BACKEND        sagemaker | stub            (por defecto: stub)
+    MODEL_BACKEND        sagemaker | local | stub    (por defecto: stub)
+    MODEL_DIR            artefacto del modelo para el backend local (por defecto: /model)
+    MODEL_CODE_DIR       carpeta ml/ con el código de inferencia (por defecto: /ml)
     SAGEMAKER_ENDPOINT   nombre del endpoint          (por defecto: reco-als)
     MODEL_TIMEOUT_S      timeout al endpoint          (por defecto: 1.0)
     CATALOG_PATH         ruta local o s3:// a catalog.csv (vacío = sin reglas de stock/categoría)
@@ -31,7 +33,7 @@ from pydantic import BaseModel, Field
 from starlette.concurrency import run_in_threadpool
 
 from .catalog import Catalog
-from .model_client import ModelClient, ModelUnavailable, SageMakerModelClient, StubModelClient
+from .model_client import LocalModelClient, ModelClient, ModelUnavailable, SageMakerModelClient, StubModelClient
 from .rules import RuleConfig, apply_rules
 
 logging.basicConfig(level=logging.INFO, format='{"level":"%(levelname)s","service":"rank-service","msg":%(message)s}')
@@ -41,7 +43,10 @@ MAX_CANDIDATES = 50  # límite del endpoint
 
 
 def build_model_client() -> ModelClient:
-    if os.getenv("MODEL_BACKEND", "stub") == "sagemaker":
+    backend = os.getenv("MODEL_BACKEND", "stub")
+    if backend == "local":
+        return LocalModelClient(os.getenv("MODEL_DIR", "/model"), os.getenv("MODEL_CODE_DIR", "/ml"))
+    if backend == "sagemaker":
         return SageMakerModelClient(
             endpoint_name=os.getenv("SAGEMAKER_ENDPOINT", "reco-als"),
             region=os.getenv("AWS_REGION"),

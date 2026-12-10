@@ -1,0 +1,19 @@
+{
+  "name": "Demo EP3 - Sistema de Recomendación",
+  "image": "mcr.microsoft.com/devcontainers/python:3.12",
+  "features": {
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {}
+  },
+  "hostRequirements": { "cpus": 2, "memory": "8gb" },
+  "postStartCommand": "bash demo/levantar.sh",
+  "forwardPorts": [8501, 8082, 8080, 15672],
+  "portsAttributes": {
+    "8501": { "label": "Dashboard", "onAutoForward": "openBrowser" },
+    "8082": { "label": "API empresarial (Swagger en /docs)", "onAutoForward": "notify" },
+    "8080": { "label": "reco-service (widget)", "onAutoForward": "silent" },
+    "15672": { "label": "RabbitMQ", "onAutoForward": "silent" }
+  },
+  "customizations": {
+    "codespaces": { "openFiles": ["demo/README.md"] }
+  }
+}

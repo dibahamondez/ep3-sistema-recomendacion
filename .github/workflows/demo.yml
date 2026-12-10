@@ -1,0 +1,19 @@
+name: Demo (docker compose + prueba de humo)
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  demo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Levantar la demo completa (sin AWS)
+        run: bash demo/levantar.sh
+      - name: Prueba de humo de punta a punta
+        run: python3 demo/smoke.py
+      - name: Logs si algo falla
+        if: failure()
+        run: docker compose -f docker-compose.yml -f docker-compose.demo.yml logs --tail=80

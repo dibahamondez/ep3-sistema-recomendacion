@@ -2,4 +2,8 @@ fastapi==0.115.6
 uvicorn[standard]==0.32.1
 boto3>=1.35
 httpx==0.28.1
+# backend local (mismo código de inferencia que el endpoint de SageMaker)
+numpy>=1.26
+scipy>=1.13
+pandas>=2.2
 pytest==8.3.4

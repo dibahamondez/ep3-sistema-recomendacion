@@ -160,12 +160,12 @@ class Recommender:
         meta_path = model_dir / ARTIFACT_META
         metadata = json.loads(meta_path.read_text(encoding="utf-8")) if meta_path.exists() else {}
         return cls(
-            user_factors=z["user_factors"],
-            item_factors=z["item_factors"],
+            user_factors=z["user_factors"].astype(np.float32, copy=False),
+            item_factors=z["item_factors"].astype(np.float32, copy=False),
             user_ids=z["user_ids"],
             item_ids=z["item_ids"],
             history=history,
-            popularity=z["popularity"],
+            popularity=z["popularity"].astype(np.float32, copy=False),
             item_category=z["item_category"],
             metadata=metadata,
         )

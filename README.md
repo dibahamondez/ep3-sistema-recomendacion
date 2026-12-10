@@ -6,6 +6,11 @@ Sistema de recomendación para un retail de tecnología integrado con Shopify: m
 Amazon SageMaker, microservicios en ECS Fargate, API empresarial vía API Gateway, bus de mensajes
 RabbitMQ y dashboard en Streamlit.
 
+[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/dibahamondez/ep3-sistema-recomendacion?quickstart=1)
+
+**Demo en un clic, sin AWS:** el botón levanta todo el sistema en GitHub Codespaces con el modelo real
+(ver [`demo/README.md`](demo/README.md)). Con Docker local: `bash demo/levantar.sh` → http://localhost:8501.
+
 ## Estructura
 
 | Ruta | Contenido |
@@ -20,6 +25,7 @@ RabbitMQ y dashboard en Streamlit.
 | `tests/load/` | Pruebas de carga con Locust |
 | `tests/postman/` | Colección Postman (pruebas de API y demo en vivo; environment generado por `infra/scripts/demo.py prepare`) |
 | `data/` | Dataset (fuera de git, ver `data/README.md`) |
+| `demo/`, `.devcontainer/` | Demo sin AWS en Codespaces o Docker local (modelo cargado en rank-service) |
 | `docs/`, `presentations/` | Informe acumulativo, guion y presentaciones |
 
 ## Ejecución local
