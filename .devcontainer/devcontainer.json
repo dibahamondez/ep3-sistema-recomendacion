@@ -1,9 +1,6 @@
 {
   "name": "Demo EP3 - Sistema de Recomendación",
-  "image": "mcr.microsoft.com/devcontainers/python:3.12",
-  "features": {
-    "ghcr.io/devcontainers/features/docker-in-docker:2": {}
-  },
+  "image": "mcr.microsoft.com/devcontainers/universal:2",
   "hostRequirements": { "cpus": 2, "memory": "8gb" },
   "postStartCommand": "bash demo/levantar.sh",
   "forwardPorts": [8501, 8082, 8080, 15672],
